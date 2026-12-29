@@ -42,7 +42,8 @@
       #pill:hover { background: rgba(50,50,50,.9); }
       #panel { width: 290px; margin-top: 8px; padding: 16px; border-radius: 12px; background: rgba(28,28,28,.95); }
       #panel[hidden] { display: none; }
-      #value { text-align: center; font-size: 20px; font-weight: 600; margin-bottom: 12px; font-variant-numeric: tabular-nums; }
+      #value { text-align: center; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+      #left { min-height: 16px; margin: 4px 0 12px; text-align: center; color: rgba(255,255,255,.75); font-variant-numeric: tabular-nums; }
       .row { display: flex; align-items: center; gap: 10px; }
       .round { flex: none; width: 32px; height: 32px; padding: 0; border-radius: 50%; font-size: 18px; }
       #slider { flex: 1; min-width: 0; height: 20px; margin: 0; background: none; cursor: pointer; -webkit-appearance: none; }
@@ -56,6 +57,7 @@
     <button id="pill" type="button" aria-expanded="false" title="Playback speed (Shift+&lt; / Shift+&gt;)"></button>
     <div id="panel" role="group" aria-label="Playback speed" hidden>
       <div id="value" aria-live="polite"></div>
+      <div id="left"></div>
       <div class="row">
         <button class="round" id="down" type="button" aria-label="Slower">&minus;</button>
         <input id="slider" type="range" min="${MIN}" max="${MAX}" step="${STEP}" aria-label="Playback speed">
@@ -79,6 +81,22 @@
     slider.style.setProperty('--fill', `${((speed - MIN) / (MAX - MIN)) * 100}%`);
     for (const b of $('presets').children) b.classList.toggle('on', Number(b.dataset.s) === speed);
     labelUdemyButton();
+    renderTimeLeft();
+  }
+
+  // Real time needed to finish the video at the chosen speed.
+  function formatTimeLeft(seconds) {
+    if (seconds < 1) return 'Finished';
+    if (seconds < 60) return `${Math.ceil(seconds)} sec left`;
+    const mins = Math.ceil(seconds / 60);
+    if (mins < 60) return `${mins} min left`;
+    return `${Math.floor(mins / 60)} hr${mins % 60 ? ` ${mins % 60} min` : ''} left`;
+  }
+
+  function renderTimeLeft() {
+    const known = video && Number.isFinite(video.duration);
+    const text = known ? formatTimeLeft((video.duration - video.currentTime) / speed) : '';
+    if ($('left').textContent !== text) $('left').textContent = text;
   }
 
   // Udemy's button only knows its own speeds, so show the real one on it.
@@ -184,6 +202,9 @@
   for (const type of ['loadedmetadata', 'play', 'playing']) {
     document.addEventListener(type, () => { attach(); apply(); wake(); }, true);
   }
+  for (const type of ['timeupdate', 'seeking', 'durationchange']) {
+    document.addEventListener(type, (e) => { if (e.target === video) renderTimeLeft(); }, true);
+  }
   document.addEventListener('pause', wake, true);
   document.addEventListener('fullscreenchange', attach);
 
@@ -226,6 +247,7 @@
     const m = pickMount(v);
     if (v !== video) { video = v; wake(); }
     apply();
+    renderTimeLeft();
     if (m !== mount || host.parentElement !== m) {
       mount = m;
       docked = m.matches(MENU);

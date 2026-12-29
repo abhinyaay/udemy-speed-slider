@@ -6,6 +6,7 @@ A small Chrome and Brave extension that replaces Udemy's fixed playback speeds (
 
 - Slider in 0.05x steps, − / + buttons, and presets for 1x, 1.5x, 2x, 2.5x, 3x and 4x
 - Opens from Udemy's own speed button on lecture pages
+- Shows the time left in the video at your chosen speed
 - Remembers your speed across lectures
 - Shortcuts: `Shift + >` faster, `Shift + <` slower
 - No tracking and no network requests; only your chosen speed is saved, locally
