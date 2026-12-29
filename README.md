@@ -2,6 +2,10 @@
 
 A small Chrome and Brave extension that replaces Udemy's fixed playback speeds (max 2x) with a smooth slider from **0.25x to 4x**.
 
+![Speed panel set to 2.5x, showing 9 minutes left, on a demo player](docs/screenshot.png)
+
+*The speed panel, shown on a demo player.*
+
 ## Features
 
 - Slider in 0.05x steps, − / + buttons, and presets for 1x, 1.5x, 2x, 2.5x, 3x and 4x
